@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trafford åå¾åæ¶æé Pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        .alert-box {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            color: #2d3436;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border-left: 5px solid #e17055;
+        }
+
+        .alert-box h3 {
+            font-size: 18px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .alert-box .bins {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .today-section {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .today-section.has-collection {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .today-section h2 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .today-section .emoji {
+            font-size: 48px;
+            margin: 10px 0;
+        }
+
+        .today-section .message {
+            font-size: 18px;
+            margin-top: 10px;
+        }
+
+        .bin-types-display {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+
+        .schedule-section {
+            margin-top: 30px;
+        }
+
+        .schedule-section h3 {
+            font-size: 20px;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .day-item {
+            background: #f8f9fa;
+            border-left: 4px solid #ddd;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+        }
+
+        .day-item.today {
+            background: #e3f2fd;
+            border-left-color: #2196f3;
+        }
+
+        .day-item.tomorrow {
+            background: #fff3e0;
+            border-left-color: #ff9800;
+        }
+
+        .day-item.has-bin {
+            border-left-color: #27ae60;
+        }
+
+        .day-info {
+            margin-bottom: 10px;
+        }
+
+        .day-name {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .bin-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .bin-badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .bin-badge.black {
+            background: #2c3e50;
+            color: white;
+        }
+
+        .bin-badge.grey {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .bin-badge.green {
+            background: #27ae60;
+            color: white;
+        }
+
+        .bin-badge.blue {
+            background: #3498db;
+            color: white;
+        }
+
+        .notification-section {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .notification-section h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .notification-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #2ecc71;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        .time-picker {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .time-picker input {
+            padding: 8px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .settings-button, .setup-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+            transition: transform 0.2s;
+        }
+
+        .settings-button:hover, .setup-button:hover {
+            transform: scale(1.05);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            color: #2c3e50;
+            font-size: 24px;
+        }
+
+        .close-button {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #95a5a6;
+        }
+
+        .setup-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .setup-section label {
+            display: block;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .setup-section input, .setup-section select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .save-button {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .info-note {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 12px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            font-size: 14px;
+            color: #856404;
+        }
+
+        .cycle-info {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .cycle-info h4 {
+            color: #1976d2;
+            margin-bottom: 10px;
+        }
+
+        .cycle-info p {
+            color: #424242;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 24px;
+            }
+            
+            .today-section h2 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>ðï¸ Trafford åå¾åæ¶æé Pro</h1>
+            <p>èªåæ´æ° â¢ æºè½æé</p>
+        </div>
+
+        <div class="content">
+            <!-- æå¤©æé -->
+            <div id="tomorrowAlert" style="display: none;" class="alert-box">
+                <h3>â° æå¤©æé</h3>
+                <p id="tomorrowMessage">æå¤©éè¦æ¾åå¾æ¡¶ï¼</p>
+                <div class="bins" id="tomorrowBins"></div>
+            </div>
+
+            <!-- éç¥è¨­å® -->
+            <div class="notification-section">
+                <h3>ð æ¯æ¥æééç¥</h3>
+                <div class="notification-toggle">
+                    <span>åç¨æåä¸å¤©æé</span>
+                    <label class="switch">
+                        <input type="checkbox" id="notificationToggle" onchange="toggleNotifications()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="time-picker" id="timePicker" style="display: none;">
+                    <label>æéæéï¼</label>
+                    <input type="time" id="reminderTime" value="19:00">
+                </div>
+                <button id="enableNotificationsBtn" style="display: none;" class="setup-button" onclick="requestNotificationPermission()">
+                    ð åç¨çè¦½å¨éç¥
+                </button>
+            </div>
+
+            <!-- ä»æ¥æé -->
+            <div class="today-section" id="todaySection">
+                <h2>ä»å¤©</h2>
+                <div class="emoji" id="todayEmoji">ð</div>
+                <div class="message" id="todayMessage">æ­£å¨è¼å¥...</div>
+                <div class="bin-types-display" id="todayBins"></div>
+            </div>
+
+            <!-- æ¶éé±æè³è¨ -->
+            <div class="cycle-info" id="cycleInfo"></div>
+
+            <!-- æªä¾7å¤©æéè¡¨ -->
+            <div class="schedule-section">
+                <h3>ð æªä¾7å¤©æéè¡¨</h3>
+                <div id="scheduleList"></div>
+            </div>
+
+            <button class="settings-button" onclick="openSettings()">âï¸ è¨­å®æ¶éé±æ</button>
+        </div>
+    </div>
+
+    <!-- è¨­å®å½çª -->
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>è¨­å®æ¶éé±æ</h2>
+                <button class="close-button" onclick="closeSettings()">&times;</button>
+            </div>
+
+            <div class="info-note">
+                ð¡ æ ¹æä½ ç PDF æ¥æè¨­å®ç¬¬ä¸æ¬¡æ¶éæ¥æï¼ç³»çµ±æèªåè¨ç®å¾çºçæ¶éæ¥æã
+            </div>
+
+            <div class="setup-section">
+                <label>ä½ çæ¶éæ¥æ¯ææå¹¾ï¼</label>
+                <select id="collectionDay">
+                    <option value="0">æææ¥</option>
+                    <option value="1">ææä¸</option>
+                    <option value="2" selected>ææäº</option>
+                    <option value="3">ææä¸</option>
+                    <option value="4">ææå</option>
+                    <option value="5">ææäº</option>
+                    <option value="6">ææå­</option>
+                </select>
+            </div>
+
+            <div class="setup-section">
+                <label>ç¬¬ä¸æ¬¡é»è²æ¡¶ï¼æ··åå¯åæ¶ç©ï¼æ¶éæ¥æï¼</label>
+                <input type="date" id="firstBlackDate">
+            </div>
+
+            <div class="setup-section">
+                <label>ç¬¬ä¸æ¬¡ç°è²æ¡¶ï¼ä¸å¯åæ¶åå¾ï¼æ¶éæ¥æï¼</label>
+                <input type="date" id="firstGreyDate">
+            </div>
+
+            <div class="setup-section">
+                <label>ç¬¬ä¸æ¬¡èè²æ¡¶ï¼ç´å¼µåå¡çï¼æ¶éæ¥æï¼</label>
+                <input type="date" id="firstBlueDate">
+            </div>
+
+            <button class="save-button" onclick="saveSettings()">ð¾ å²å­è¨­å®</button>
+        </div>
+    </div>
+
+    <script>
+        // åå¾é¡åå®ç¾©
+        const binTypes = {
+            'black': { name: 'é»è²æ¡¶ (æ··åå¯åæ¶ç©)', emoji: 'â»ï¸', class: 'black' },
+            'grey': { name: 'ç°è²æ¡¶ (ä¸å¯åæ¶åå¾)', emoji: 'ðï¸', class: 'grey' },
+            'green': { name: 'ç¶ è²æ¡¶ (é£ç©åå¾)', emoji: 'ð¢', class: 'green' },
+            'blue': { name: 'èè²æ¡¶ (ç´å¼µåå¡ç)', emoji: 'ðµ', class: 'blue' }
+        };
+
+        const dayNames = ['æææ¥', 'ææä¸', 'ææäº', 'ææä¸', 'ææå', 'ææäº', 'ææå­'];
+
+        // è¼å¥è¨­å®
+        function loadConfig() {
+            const saved = localStorage.getItem('binConfig');
+            if (saved) {
+                return JSON.parse(saved);
+            }
+            return {
+                collectionDay: 2, // ææäº
+                firstBlackDate: null,
+                firstGreyDate: null,
+                firstBlueDate: null
+            };
+        }
+
+        // å²å­è¨­å®
+        function saveConfig(config) {
+            localStorage.setItem('binConfig', JSON.stringify(config));
+        }
+
+        // è¨ç®æåæ¥ææ¯å¦æè©²æ¶éæç¨®æ¡¶ï¼æ¯2é±ä¸æ¬¡ï¼
+        function shouldCollectBin(firstDate, checkDate) {
+            if (!firstDate) return false;
+            
+            const first = new Date(firstDate);
+            const check = new Date(checkDate);
+            
+            first.setHours(0, 0, 0, 0);
+            check.setHours(0, 0, 0, 0);
+            
+            const diffTime = check - first;
+            const diffDays = diffTime / (1000 * 60 * 60 * 24);
+            const diffWeeks = diffDays / 7;
+            
+            // æª¢æ¥æ¯å¦æ¯å¶æ¸é±ï¼0, 2, 4, 6...ï¼
+            return diffWeeks >= 0 && Math.round(diffWeeks) % 2 === 0;
+        }
+
+        // ç²åæå®æ¥æè¦æ¶éçæ¡¶
+        function getBinsForDate(date) {
+            const config = loadConfig();
+            const bins = [];
+            
+            const dateStr = date.toISOString().split('T')[0];
+            const dayOfWeek = date.getDay();
+            
+            // å¦ææ¯æ¶éæ¥
+            if (dayOfWeek === config.collectionDay) {
+                // ç¶ è²æ¡¶æ¯é±é½æ¶
+                bins.push('green');
+                
+                // æª¢æ¥å¶ä»æ¡¶ï¼æ¯2é±ä¸æ¬¡ï¼
+                if (shouldCollectBin(config.firstBlackDate, dateStr)) {
+                    bins.push('black');
+                }
+                if (shouldCollectBin(config.firstGreyDate, dateStr)) {
+                    bins.push('grey');
+                }
+                if (shouldCollectBin(config.firstBlueDate, dateStr)) {
+                    bins.push('blue');
+                }
+            }
+            
+            return bins;
+        }
+
+        // æ´æ°ä»æ¥é¡¯ç¤º
+        function updateToday() {
+            const today = new Date();
+            const bins = getBinsForDate(today);
+
+            const todaySection = document.getElementById('todaySection');
+            const todayEmoji = document.getElementById('todayEmoji');
+            const todayMessage = document.getElementById('todayMessage');
+            const todayBinsDisplay = document.getElementById('todayBins');
+
+            if (bins.length === 0) {
+                todaySection.classList.remove('has-collection');
+                todayEmoji.textContent = 'ð';
+                todayMessage.textContent = 'ä»å¤©ä¸éè¦æ¾åå¾æ¡¶';
+                todayBinsDisplay.innerHTML = '';
+            } else {
+                todaySection.classList.add('has-collection');
+                todayEmoji.textContent = 'ð';
+                todayMessage.textContent = 'è¨å¾æéäºåå¾æ¡¶æ¾å°è·¯éï¼';
+                
+                todayBinsDisplay.innerHTML = bins.map(binType => {
+                    const info = binTypes[binType];
+                    return `<span class="bin-badge ${info.class}">${info.emoji} ${info.name}</span>`;
+                }).join('');
+            }
+        }
+
+        // æ´æ°æå¤©æé
+        function updateTomorrowAlert() {
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            const bins = getBinsForDate(tomorrow);
+
+            const alertBox = document.getElementById('tomorrowAlert');
+            const message = document.getElementById('tomorrowMessage');
+            const binsDisplay = document.getElementById('tomorrowBins');
+
+            if (bins.length > 0) {
+                alertBox.style.display = 'block';
+                message.textContent = `æå¤© (${dayNames[tomorrow.getDay()]}) éè¦æ¾éäºåå¾æ¡¶ï¼`;
+                binsDisplay.innerHTML = bins.map(binType => {
+                    const info = binTypes[binType];
+                    return `<span class="bin-badge ${info.class}">${info.emoji} ${info.name}</span>`;
+                }).join('');
+            } else {
+                alertBox.style.display = 'none';
+            }
+        }
+
+        // æ´æ°é±æè³è¨
+        function updateCycleInfo() {
+            const config = loadConfig();
+            const cycleInfo = document.getElementById('cycleInfo');
+            
+            if (!config.firstBlackDate && !config.firstGreyDate) {
+                cycleInfo.innerHTML = `
+                    <h4>â ï¸ å°æªè¨­å®æ¶éé±æ</h4>
+                    <p>è«é»æä¸æ¹æéè¨­å®ä½ çæ¶éæ¥æï¼ç³»çµ±æèªåè¨ç®å¾çºçæ¶éæéã</p>
+                `;
+                return;
+            }
+
+            const today = new Date();
+            const nextWeek = new Date(today);
+            nextWeek.setDate(today.getDate() + 7);
+            
+            const thisWeekBins = getBinsForDate(getNextCollectionDate(today));
+            const nextWeekBins = getBinsForDate(getNextCollectionDate(nextWeek));
+
+            cycleInfo.innerHTML = `
+                <h4>ð æ¶éé±æ</h4>
+                <p><strong>æ¬é±ï¼</strong> ${thisWeekBins.map(b => binTypes[b].emoji + ' ' + binTypes[b].name).join(', ') || 'ç¡æ¶é'}</p>
+                <p><strong>ä¸é±ï¼</strong> ${nextWeekBins.map(b => binTypes[b].emoji + ' ' + binTypes[b].name).join(', ') || 'ç¡æ¶é'}</p>
+            `;
+        }
+
+        // ç²åä¸ä¸åæ¶éæ¥æ
+        function getNextCollectionDate(fromDate) {
+            const config = loadConfig();
+            const date = new Date(fromDate);
+            
+            // æ¾å°ä¸ä¸åæ¶éæ¥
+            while (date.getDay() !== config.collectionDay) {
+                date.setDate(date.getDate() + 1);
+            }
+            
+            return date;
+        }
+
+        // æ´æ°7å¤©æéè¡¨
+        function updateSchedule() {
+            const scheduleList = document.getElementById('scheduleList');
+            const today = new Date();
+            
+            scheduleList.innerHTML = '';
+
+            for (let i = 0; i < 7; i++) {
+                const date = new Date(today);
+                date.setDate(today.getDate() + i);
+                const bins = getBinsForDate(date);
+                
+                const dayItem = document.createElement('div');
+                dayItem.className = 'day-item';
+                
+                if (i === 0) {
+                    dayItem.classList.add('today');
+                } else if (i === 1) {
+                    dayItem.classList.add('tomorrow');
+                }
+                
+                if (bins.length > 0) {
+                    dayItem.classList.add('has-bin');
+                }
+
+                const dateStr = i === 0 ? 'ä»å¤©' : i === 1 ? 'æå¤©' : `${i}å¤©å¾`;
+                const dateDisplay = `${date.getMonth() + 1}/${date.getDate()}`;
+
+                const binsHTML = bins.length > 0 
+                    ? `<div class="bin-badges">${bins.map(binType => {
+                        const info = binTypes[binType];
+                        return `<span class="bin-badge ${info.class}">${info.emoji} ${info.name}</span>`;
+                    }).join('')}</div>`
+                    : '<span style="color: #95a5a6;">ç¡æ¶é</span>';
+
+                dayItem.innerHTML = `
+                    <div class="day-info">
+                        <div class="day-name">${dayNames[date.getDay()]} (${dateStr}) - ${dateDisplay}</div>
+                        ${binsHTML}
+                    </div>
+                `;
+
+                scheduleList.appendChild(dayItem);
+            }
+        }
+
+        // éåè¨­å®å½çª
+        function openSettings() {
+            const config = loadConfig();
+            
+            document.getElementById('collectionDay').value = config.collectionDay;
+            document.getElementById('firstBlackDate').value = config.firstBlackDate || '';
+            document.getElementById('firstGreyDate').value = config.firstGreyDate || '';
+            document.getElementById('firstBlueDate').value = config.firstBlueDate || '';
+
+            document.getElementById('settingsModal').classList.add('active');
+        }
+
+        // ééè¨­å®å½çª
+        function closeSettings() {
+            document.getElementById('settingsModal').classList.remove('active');
+        }
+
+        // å²å­è¨­å®
+        function saveSettings() {
+            const config = {
+                collectionDay: parseInt(document.getElementById('collectionDay').value),
+                firstBlackDate: document.getElementById('firstBlackDate').value,
+                firstGreyDate: document.getElementById('firstGreyDate').value,
+                firstBlueDate: document.getElementById('firstBlueDate').value
+            };
+
+            saveConfig(config);
+            updateAll();
+            closeSettings();
+            
+            alert('â è¨­å®å·²å²å­ï¼ç³»çµ±æèªåè¨ç®å¾çºçæ¶éæ¥æã');
+        }
+
+        // éç¥ç¸éåè½
+        function toggleNotifications() {
+            const toggle = document.getElementById('notificationToggle');
+            const timePicker = document.getElementById('timePicker');
+            const enableBtn = document.getElementById('enableNotificationsBtn');
+            
+            if (toggle.checked) {
+                timePicker.style.display = 'flex';
+                
+                // æª¢æ¥çè¦½å¨éç¥æ¬é
+                if ('Notification' in window) {
+                    if (Notification.permission === 'granted') {
+                        setupDailyCheck();
+                    } else if (Notification.permission !== 'denied') {
+                        enableBtn.style.display = 'block';
+                    }
+                }
+            } else {
+                timePicker.style.display = 'none';
+                enableBtn.style.display = 'none';
+                localStorage.setItem('notificationsEnabled', 'false');
+            }
+        }
+
+        function requestNotificationPermission() {
+            if ('Notification' in window) {
+                Notification.requestPermission().then(permission => {
+                    if (permission === 'granted') {
+                        document.getElementById('enableNotificationsBtn').style.display = 'none';
+                        setupDailyCheck();
+                        alert('â éç¥å·²åç¨ï¼æåæå¨æ¯å¤©æå®æéæéä½ æå¤©çåå¾æ¶éã');
+                    }
+                });
+            }
+        }
+
+        function setupDailyCheck() {
+            localStorage.setItem('notificationsEnabled', 'true');
+            localStorage.setItem('reminderTime', document.getElementById('reminderTime').value);
+            checkAndNotify();
+        }
+
+        function checkAndNotify() {
+            const enabled = localStorage.getItem('notificationsEnabled') === 'true';
+            if (!enabled) return;
+
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            const bins = getBinsForDate(tomorrow);
+
+            if (bins.length > 0 && 'Notification' in window && Notification.permission === 'granted') {
+                const binsList = bins.map(b => binTypes[b].emoji + ' ' + binTypes[b].name).join(', ');
+                new Notification('ðï¸ Trafford åå¾åæ¶æé', {
+                    body: `æå¤© (${dayNames[tomorrow.getDay()]}) éè¦æ¾éäºåå¾æ¡¶ï¼\n${binsList}`,
+                    icon: 'ðï¸',
+                    requireInteraction: true
+                });
+            }
+        }
+
+        // æ´æ°ææå§å®¹
+        function updateAll() {
+            updateToday();
+            updateTomorrowAlert();
+            updateCycleInfo();
+            updateSchedule();
+        }
+
+        // é é¢è¼å¥æåå§å
+        window.onload = function() {
+            updateAll();
+            
+            // æ¢å¾©éç¥è¨­å®
+            const notificationsEnabled = localStorage.getItem('notificationsEnabled') === 'true';
+            const reminderTime = localStorage.getItem('reminderTime') || '19:00';
+            
+            document.getElementById('notificationToggle').checked = notificationsEnabled;
+            document.getElementById('reminderTime').value = reminderTime;
+            
+            if (notificationsEnabled) {
+                document.getElementById('timePicker').style.display = 'flex';
+            }
+
+            // æ¯å¤©æª¢æ¥ä¸æ¬¡ï¼æ¯å°ææª¢æ¥æ¯å¦å°äºæéæéï¼
+            setInterval(() => {
+                const now = new Date();
+                const currentTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+                const reminderTime = localStorage.getItem('reminderTime') || '19:00';
+                
+                if (currentTime === reminderTime) {
+                    checkAndNotify();
+                }
+            }, 60000); // æ¯åéæª¢æ¥ä¸æ¬¡
+        };
+    </script>
+</body>
+</html>
